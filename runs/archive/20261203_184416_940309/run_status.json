@@ -1,0 +1,36 @@
+{
+  "status": "completed",
+  "arguments": {
+    "train_years": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ],
+    "validation_year": 2024,
+    "epochs": 1,
+    "seeds": [
+      42
+    ],
+    "lambdas": [
+      1.0
+    ],
+    "aux": [
+      "margin",
+      "margin_shuffled",
+      "next",
+      "next_shuffled"
+    ],
+    "device": "cuda",
+    "baseline_only": false,
+    "reuse_processed": false,
+    "self_check": false,
+    "skip_report": true
+  }
+}

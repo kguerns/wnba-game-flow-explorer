@@ -1,0 +1,4 @@
+This folder contains the supplied milestone style and an explicit PRE-RESULTS
+working draft. Do not submit it as measured progress. Run the experiment to
+replace its dataset and results sections with real outputs. Compile main.tex
+in Overleaf with all files in this folder; check body page count and content.

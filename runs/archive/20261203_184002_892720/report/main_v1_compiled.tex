@@ -1,0 +1,163 @@
+\documentclass{article}
+\PassOptionsToPackage{numbers,compress}{natbib}
+\usepackage[final]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\title{WNBA Game-Flow Explorer:\\ Does Learning Short-Term Scoring Improve Win Predictions?}
+\author{Kristen Guernsey \\ \texttt{kguerns}}
+\begin{document}
+\maketitle
+
+\section{Introduction}
+In-game win probability models summarize a basketball game as it unfolds and underlie
+broadcast graphics and analytics tools. Prior work predicts NBA and WNBA outcomes from
+game-level and play-by-play features \cite{alves2025,cicek2026}. This project asks a narrower,
+controlled question: does training a network to also predict \emph{short-term scoring}---the
+change in home-minus-away margin over the next two game-clock minutes---improve its estimate of
+which team eventually wins? The hypothesis is that the auxiliary task, a form of multi-task
+learning \cite{ruder2017}, pushes shared layers toward representations of game flow that also
+inform the final outcome. It may equally act only as a regularizer, or hurt. We compare a
+win-only network with an architecturally identical network trained on both targets, from the
+same initial weights. The end product is a game-flow explorer that replays recorded games with
+score margin, recent plays, and both models' win probabilities; the controlled comparison is
+the primary contribution.
+
+\section{Dataset}
+We use SportsDataverse's public WNBA Stats play-by-play and schedule releases
+\cite{sdvpbp,sdvschedule}. Winner and scoring labels are derived from recorded scores; no manual
+labeling is needed. This milestone uses an initial subset of the proposed data: training on
+2022--2023 regular seasons, development on 2024, with 2025 reserved as an untouched final test
+season. Expanding training to 2014--2023 remains planned.
+
+\paragraph{Schema findings.} The downloaded files differed from documentation in three ways
+that would otherwise have silently corrupted inputs. (i)~Source \texttt{action\_number}
+reflects entry order rather than game order: sorting by it made the clock run backwards in
+188 of 216 2022 games, while the provided \texttt{order\_index} is monotone in every game.
+(ii)~Repeated action numbers encode secondary records attached to a primary play (e.g., a block
+on a missed shot, a steal on a turnover; mean 22.5 per game); we allow repeats only when rows
+share one clock value and at most one is a primary play. (iii)~``Instant Replay'' rows carry
+score snapshots inconsistent with adjacent plays; we treat their score fields as missing
+(mean 2.0 per game). Fix (iii) raised the acceptance rate from 93\% to 98\%.
+
+\paragraph{Accepted data.} Of 696 completed regular-season games, 683 pass all checks:
+446 training games (211 in 2022, 235 in 2023; 35,234 snapshots) and 237 development games
+(18,723 snapshots). All 13 exclusions (1.9\%) contain a score decrease on non-replay plays and
+are logged for review. Home teams won 52.7\% (train) and 52.3\% (development) of games.
+Schedule win/loss fields agree with final scores for every game, and each accepted game's last
+recorded score matches the official final.
+
+\paragraph{Snapshots and targets.} Each game is sampled at $t\in\{30,60,\ldots,2370\}$ elapsed
+seconds (79 snapshots), giving every game equal weight. A snapshot uses only events at or before
+$t$, including all events sharing that clock value; missing scores are forward-filled only.
+State inputs are score margin, remaining time, their interaction, quarter indicators, and each
+team's mean margin over its previous ten same-season games (strictly earlier dates, with
+missing-history flags). Event inputs are the last 30 plays: ten event categories, home/away
+actor, event age, gap since the prior event, score changes, and a validity mask for padding.
+The winner $y_g$ is the official home result including overtime. The auxiliary target is
+$z_{g,t}=m_g(t{+}120)-m_g(t)$ for margin $m_g$, masked when $t{+}120>2400$ (76 of 79 snapshots
+valid). Future scores are labels only and never inputs.
+
+\section{Approach}
+\paragraph{Baselines.} A constant training home-win rate, logistic regression, and histogram
+gradient-boosted trees on state features (scikit-learn \cite{sklearn}); a state-only MLP serves
+as a neural baseline.
+
+\paragraph{Model.} The sequence model (PyTorch \cite{pytorch}, trained from scratch) applies two
+1D convolutions over the event window (kernel 3; 32 and 64 channels; ReLU), mean-pools valid
+positions, concatenates a 32-unit state embedding, and passes a shared 64-unit ReLU layer
+(dropout 0.1) to separate win and scoring heads (Fig.~\ref{fig:arch}; 14,722 parameters).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.88\linewidth]{architecture.pdf}
+\caption{Shared architecture. Win-only and auxiliary models differ only in $\lambda$.}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Objective and controls.} With win logit $a_{g,t}$ and standardized scoring
+prediction $\hat z_{g,t}$,
+\[
+\mathcal L = \operatorname{BCE}(\sigma(a_{g,t}),y_g)
++\lambda\cdot \operatorname{mean}_{\,t+120\leq2400}
+  \Big(\hat z_{g,t}-\tfrac{z_{g,t}-\mu_{\rm train}}{\sigma_{\rm train}}\Big)^2 .
+\]
+The win-only CNN uses $\lambda=0$; auxiliary CNNs use $\lambda\in\{0.1,0.3,1.0\}$. For each seed
+(42, 43, 44) all CNNs share initial weights and batch order. We train with Adam
+\cite{adam} (learning rate $10^{-3}$, batch 256) for up to 12 epochs, keeping the checkpoint with
+lowest development first-half Brier score (patience 3).
+
+\paragraph{Evaluation.} The primary metric is first-half Brier score, averaged within each game
+and then across games; the first half is where outcomes are most uncertain. Secondary metrics
+are full-regulation Brier score, log loss, calibration, and auxiliary MAE against a zero-change
+predictor. Auxiliary-vs.-win-only differences use a paired bootstrap over whole development
+games (1,000 resamples), averaging per-game differences across seed pairs. Because the
+development season also selects checkpoints and $\lambda$, these intervals are exploratory.
+
+\section{Partial Results}
+Table~\ref{tab:results} reports development (2024) performance; 2025 has not been evaluated.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lccc}\toprule
+Model & First-half Brier & Regulation Brier & Log loss\\\midrule
+Constant (train home-win rate) & 0.2495 & 0.2495 & 0.692 \\
+Logistic regression & \textbf{0.1858} & \textbf{0.1512} & \textbf{0.457} \\
+Boosted trees & 0.2346 & 0.1969 & 0.624 \\
+State-only MLP & 0.1908 $\pm$ .0011 & 0.1553 $\pm$ .0011 & 0.471 $\pm$ .004 \\
+CNN, win only ($\lambda=0$) & 0.1917 $\pm$ .0016 & 0.1570 $\pm$ .0012 & 0.475 $\pm$ .003 \\
+CNN, $\lambda=0.1$ & 0.1916 $\pm$ .0018 & 0.1574 $\pm$ .0012 & 0.476 $\pm$ .003 \\
+CNN, $\lambda=0.3$ & 0.1912 $\pm$ .0023 & 0.1572 $\pm$ .0012 & 0.475 $\pm$ .003 \\
+CNN, $\lambda=1.0$ & 0.1895 $\pm$ .0024 & 0.1577 $\pm$ .0019 & 0.478 $\pm$ .006 \\
+\bottomrule\end{tabular}
+\caption{Development results (lower is better). Neural rows: mean $\pm$ s.d.\ over three seeds.}
+\label{tab:results}
+\end{table}
+
+\paragraph{Auxiliary comparison.} Paired first-half Brier differences (auxiliary minus
+win-only, three seed pairs) are $-0.0001$ [$-0.0013$, $0.0011$] for $\lambda=0.1$,
+$-0.0005$ [$-0.0016$, $0.0006$] for $\lambda=0.3$, and $-0.0021$ [$-0.0038$, $-0.0004$] for
+$\lambda=1.0$. Only $\lambda=1.0$ excludes zero, but we do not yet treat this as support for the
+hypothesis: (a)~the same model is slightly \emph{worse} on regulation Brier and log loss;
+(b)~three weights were compared on the selection set; and (c)~most auxiliary checkpoints were
+selected at epoch 1, so the gain may reflect earlier stopping rather than better representations.
+
+\paragraph{Findings that change the plan.} \emph{The auxiliary task is not being learned.}
+Scoring MAE is 2.77 points for every $\lambda$, versus 2.76 for always predicting zero change:
+the head collapses to the mean, so it cannot transfer basketball structure to the shared layers.
+Any effect of $\lambda$ is therefore more plausibly regularization than representation sharing.
+\emph{The event sequence adds nothing yet}: the win-only CNN does not beat the state-only MLP.
+\emph{All networks overfit quickly}: training loss decreases monotonically while development
+Brier is best at epochs 1--4, and no network beats logistic regression with 446 training games.
+Boosted trees were surprisingly poor, matching the constant in quarter 1 and poorly
+calibrated (Fig.~\ref{fig:cal}), which we attribute to overfitting highly correlated snapshots.
+Each network trains in about 3\,s on an RTX 6000 Ada GPU, so compute is not a constraint.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.88\linewidth]{calibration_and_quarters.pdf}
+\caption{Development calibration (left) and Brier score by quarter (right) for baselines.}
+\label{fig:cal}\end{figure}
+
+\paragraph{Completed vs.\ remaining work.} \emph{Completed:} data acquisition and audit for
+2022--2024, leak-checked snapshot construction (11 unit tests), all baselines, and the controlled
+CNN comparison over three seeds and three weights on development data. \emph{Remaining:}
+(1)~expand training to 2014--2023 to test whether the event encoder and auxiliary task help with
+more data; (2)~test auxiliary targets that are learnable from the inputs (e.g., longer horizons,
+next-team-to-score) and confirm learnability against the zero-change baseline before comparing
+win predictions; (3)~add regularization (weight decay, dropout) to address early overfitting;
+(4)~freeze all choices on development data, then evaluate once on 2025; (5)~error analysis and
+the game-flow explorer.
+
+\paragraph{AI assistance.} ChatGPT and Claude (Anthropic) assisted with planning, code
+generation, data debugging, and drafting. All reported numbers come from saved experiment outputs.
+
+\section*{References}
+\renewcommand{\bibsection}{}
+{\small\bibliographystyle{plainnat}\bibliography{references}}
+\end{document}

@@ -1,0 +1,17 @@
+# Python environment and caches
+.venv312/
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded source data (re-downloaded automatically by data_pipeline.py)
+data/
+
+# Model-ready arrays (rebuilt by run.py and v2_elo/run_v2.py)
+processed/
+processed_v2/
+runs/archive/processed_previous_*/
+
+# Partial downloads and editor files
+*.partial
+.DS_Store

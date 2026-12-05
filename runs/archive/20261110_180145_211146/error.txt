@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/kristen/deep-learning/wnba_milestone/run.py", line 64, in main
+    prepare(HERE/'data'/'raw',HERE/'processed',args.train_years,args.validation_year)
+  File "/home/kristen/deep-learning/wnba_milestone/data_pipeline.py", line 306, in prepare
+    games,rejected,field=canonical_schedule(schedule,year)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kristen/deep-learning/wnba_milestone/data_pipeline.py", line 167, in canonical_schedule
+    raise ValueError(f'Unsupported schedule schema: {frame.columns.tolist()}. Need team-game '
+ValueError: Unsupported schedule schema: ['game_id', 'season', 'season_type', 'game_date', 'matchup', 'home_team_id', 'home_team_abbreviation', 'home_team_name', 'home_pts', 'home_wl', 'away_team_id', 'away_team_abbreviation', 'away_team_name', 'away_pts', 'away_wl']. Need team-game logs with matchup/pts, or wide home/away IDs and final scores.

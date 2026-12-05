@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/kristen/deep-learning/wnba_milestone/run.py", line 64, in main
+    prepare(HERE/'data'/'raw',HERE/'processed',args.train_years,args.validation_year)
+  File "/home/kristen/deep-learning/wnba_milestone/data_pipeline.py", line 339, in prepare
+    raise ValueError(f'Only {len(parts)} valid {split} games. Inspect exclusions.json; do not train blindly.')
+ValueError: Only 0 valid train games. Inspect exclusions.json; do not train blindly.

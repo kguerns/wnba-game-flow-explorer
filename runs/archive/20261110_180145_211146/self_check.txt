@@ -1,0 +1,16 @@
+test_clock_parsing (test_pipeline.PipelineTests.test_clock_parsing) ... ok
+test_conflicts_and_incomplete_games_rejected (test_pipeline.PipelineTests.test_conflicts_and_incomplete_games_rejected) ... ok
+test_future_events_cannot_change_past_inputs (test_pipeline.PipelineTests.test_future_events_cannot_change_past_inputs) ... ok
+test_grid_labels_and_final_mask (test_pipeline.PipelineTests.test_grid_labels_and_final_mask) ... ok
+test_metric_equal_game_weight_and_paired_bootstrap (test_pipeline.PipelineTests.test_metric_equal_game_weight_and_paired_bootstrap) ... ok
+test_missing_scores_forward_fill_only (test_pipeline.PipelineTests.test_missing_scores_forward_fill_only) ... ok
+test_overtime_winner_and_regulation_mask (test_pipeline.PipelineTests.test_overtime_winner_and_regulation_mask) ... ok
+test_priors_exclude_current_and_same_day_games (test_pipeline.PipelineTests.test_priors_exclude_current_and_same_day_games) ... ok
+test_same_clock_group_is_fully_observed (test_pipeline.PipelineTests.test_same_clock_group_is_fully_observed) ... ok
+test_schedule_filters_players_and_playoffs (test_pipeline.PipelineTests.test_schedule_filters_players_and_playoffs) ... ok
+test_unknown_game_type_rejected (test_pipeline.PipelineTests.test_unknown_game_type_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.512s
+
+OK

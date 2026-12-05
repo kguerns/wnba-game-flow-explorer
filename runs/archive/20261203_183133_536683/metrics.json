@@ -1,0 +1,381 @@
+{
+  "data_kind": "real_wnba",
+  "test_accessed": false,
+  "split": "2024 chronological development set; no 2025 test evaluation",
+  "records": [
+    {
+      "model": "constant",
+      "first_half_brier": 0.24947512988753467,
+      "regulation_brier": 0.24947512988753467,
+      "regulation_log_loss": 0.6920971257049955,
+      "snapshot_accuracy": 0.5232067510548524,
+      "games": 237
+    },
+    {
+      "model": "logistic",
+      "first_half_brier": 0.18579175934033054,
+      "regulation_brier": 0.15117221262800284,
+      "regulation_log_loss": 0.4574563445592356,
+      "snapshot_accuracy": 0.7749826416706723,
+      "games": 237,
+      "fit_seconds": 0.025320814999986396
+    },
+    {
+      "model": "boosted_tree",
+      "first_half_brier": 0.23460126301890616,
+      "regulation_brier": 0.1969032655436002,
+      "regulation_log_loss": 0.6237721721609482,
+      "snapshot_accuracy": 0.7187950648934465,
+      "games": 237,
+      "fit_seconds": 0.1384778730000562
+    },
+    {
+      "model": "state_mlp",
+      "seed": 42,
+      "first_half_brier": 0.19144042133914727,
+      "regulation_brier": 0.15613161062503425,
+      "regulation_log_loss": 0.4748872526522995,
+      "snapshot_accuracy": 0.769908668482615,
+      "games": 237,
+      "best_epoch": 2,
+      "fit_seconds": 2.442931151000039,
+      "parameters": 2658,
+      "lambda": 0.0
+    },
+    {
+      "model": "cnn_win_only",
+      "seed": 42,
+      "first_half_brier": 0.19150169148615692,
+      "regulation_brier": 0.1558362107498787,
+      "regulation_log_loss": 0.47133454374349193,
+      "snapshot_accuracy": 0.7669176948138652,
+      "games": 237,
+      "best_epoch": 3,
+      "fit_seconds": 3.2341649709999274,
+      "parameters": 14722,
+      "lambda": 0.0
+    },
+    {
+      "model": "cnn_aux_0.1",
+      "seed": 42,
+      "first_half_brier": 0.19176521130390545,
+      "regulation_brier": 0.1560121950836643,
+      "regulation_log_loss": 0.4722331915047574,
+      "snapshot_accuracy": 0.7665972333493565,
+      "games": 237,
+      "best_epoch": 3,
+      "fit_seconds": 2.944789073000038,
+      "parameters": 14722,
+      "lambda": 0.1,
+      "scoring_mae_points": 2.768256902694702,
+      "zero_change_mae_points": 2.7567176818847656
+    },
+    {
+      "model": "cnn_aux_0.3",
+      "seed": 42,
+      "first_half_brier": 0.1916614484572979,
+      "regulation_brier": 0.15581197713237166,
+      "regulation_log_loss": 0.4714471906967123,
+      "snapshot_accuracy": 0.7670245153020349,
+      "games": 237,
+      "best_epoch": 3,
+      "fit_seconds": 3.0279190520000157,
+      "parameters": 14722,
+      "lambda": 0.3,
+      "scoring_mae_points": 2.7657251358032227,
+      "zero_change_mae_points": 2.7567176818847656
+    },
+    {
+      "model": "cnn_aux_1",
+      "seed": 42,
+      "first_half_brier": 0.19121700678392037,
+      "regulation_brier": 0.15558554608379496,
+      "regulation_log_loss": 0.4712904968522457,
+      "snapshot_accuracy": 0.7681995406719009,
+      "games": 237,
+      "best_epoch": 3,
+      "fit_seconds": 3.042069524999988,
+      "parameters": 14722,
+      "lambda": 1.0,
+      "scoring_mae_points": 2.7656657695770264,
+      "zero_change_mae_points": 2.7567176818847656
+    },
+    {
+      "model": "state_mlp",
+      "seed": 43,
+      "first_half_brier": 0.18959586207216342,
+      "regulation_brier": 0.15411376144785482,
+      "regulation_log_loss": 0.4670787298650313,
+      "snapshot_accuracy": 0.7701223094589541,
+      "games": 237,
+      "best_epoch": 4,
+      "fit_seconds": 3.1421612159999768,
+      "parameters": 2658,
+      "lambda": 0.0
+    },
+    {
+      "model": "cnn_win_only",
+      "seed": 43,
+      "first_half_brier": 0.1901266015253429,
+      "regulation_brier": 0.15814607755141552,
+      "regulation_log_loss": 0.47703618287462973,
+      "snapshot_accuracy": 0.7634994391924371,
+      "games": 237,
+      "best_epoch": 1,
+      "fit_seconds": 2.137318006999976,
+      "parameters": 14722,
+      "lambda": 0.0
+    },
+    {
+      "model": "cnn_aux_0.1",
+      "seed": 43,
+      "first_half_brier": 0.18970077189885332,
+      "regulation_brier": 0.15832723471928706,
+      "regulation_log_loss": 0.4778363613451464,
+      "snapshot_accuracy": 0.7630721572397585,
+      "games": 237,
+      "best_epoch": 1,
+      "fit_seconds": 2.051494511000101,
+      "parameters": 14722,
+      "lambda": 0.1,
+      "scoring_mae_points": 2.774454355239868,
+      "zero_change_mae_points": 2.7567176818847656
+    },
+    {
+      "model": "cnn_aux_0.3",
+      "seed": 43,
+      "first_half_brier": 0.18865198492490853,
+      "regulation_brier": 0.15808498882941818,
+      "regulation_log_loss": 0.4777854008843562,
+      "snapshot_accuracy": 0.7636596699246916,
+      "games": 237,
+      "best_epoch": 1,
+      "fit_seconds": 2.0406253079997896,
+      "parameters": 14722,
+      "lambda": 0.3,
+      "scoring_mae_points": 2.768582344055176,
+      "zero_change_mae_points": 2.7567176818847656
+    },
+    {
+      "model": "cnn_aux_1",
+      "seed": 43,
+      "first_half_brier": 0.18673168931990244,
+      "regulation_brier": 0.159186250779017,
+      "regulation_log_loss": 0.48244306510911655,
+      "snapshot_accuracy": 0.7623244138225712,
+      "games": 237,
+      "best_epoch": 1,
+      "fit_seconds": 2.0439243740001984,
+      "parameters": 14722,
+      "lambda": 1.0,
+      "scoring_mae_points": 2.7688732147216797,
+      "zero_change_mae_points": 2.7567176818847656
+    },
+    {
+      "model": "state_mlp",
+      "seed": 44,
+      "first_half_brier": 0.19142718797615266,
+      "regulation_brier": 0.15565139957384225,
+      "regulation_log_loss": 0.47217313091826346,
+      "snapshot_accuracy": 0.7702291299471238,
+      "games": 237,
+      "best_epoch": 2,
+      "fit_seconds": 2.319345443999964,
+      "parameters": 2658,
+      "lambda": 0.0
+    },
+    {
+      "model": "cnn_win_only",
+      "seed": 44,
+      "first_half_brier": 0.19336771265164882,
+      "regulation_brier": 0.15700620403547352,
+      "regulation_log_loss": 0.47511670423620744,
+      "snapshot_accuracy": 0.7679324894514767,
+      "games": 237,
+      "best_epoch": 2,
+      "fit_seconds": 2.4225350930000786,
+      "parameters": 14722,
+      "lambda": 0.0
+    },
+    {
+      "model": "cnn_aux_0.1",
+      "seed": 44,
+      "first_half_brier": 0.19328715796361357,
+      "regulation_brier": 0.1577241170180479,
+      "regulation_log_loss": 0.47658294565699233,
+      "snapshot_accuracy": 0.7645142338300486,
+      "games": 237,
+      "best_epoch": 1,
+      "fit_seconds": 2.1142724540000017,
+      "parameters": 14722,
+      "lambda": 0.1,
+      "scoring_mae_points": 2.7659966945648193,
+      "zero_change_mae_points": 2.7567176818847656
+    },
+    {
+      "model": "cnn_aux_0.3",
+      "seed": 44,
+      "first_half_brier": 0.1931487840624437,
+      "regulation_brier": 0.15764541516318556,
+      "regulation_log_loss": 0.4765695271321157,
+      "snapshot_accuracy": 0.7644608235859639,
+      "games": 237,
+      "best_epoch": 1,
+      "fit_seconds": 2.030764660999921,
+      "parameters": 14722,
+      "lambda": 0.3,
+      "scoring_mae_points": 2.7643940448760986,
+      "zero_change_mae_points": 2.7567176818847656
+    },
+    {
+      "model": "cnn_aux_1",
+      "seed": 44,
+      "first_half_brier": 0.19061446819642253,
+      "regulation_brier": 0.15822026265246744,
+      "regulation_log_loss": 0.48017675078190253,
+      "snapshot_accuracy": 0.766116541152593,
+      "games": 237,
+      "best_epoch": 1,
+      "fit_seconds": 2.0363815250000243,
+      "parameters": 14722,
+      "lambda": 1.0,
+      "scoring_mae_points": 2.766629457473755,
+      "zero_change_mae_points": 2.7567176818847656
+    }
+  ],
+  "seed_count": 3,
+  "neural_completed": true,
+  "device": "cuda",
+  "comparisons": {
+    "cnn_aux_0.1_seed42": {
+      "difference_new_minus_old": 0.00026351981774856015,
+      "low95": -9.554256365152822e-05,
+      "high95": 0.0006163172633983102,
+      "resamples": 1000,
+      "unit": "whole validation game",
+      "scope": "Exploratory development-set interval, conditional on fitted models; not final test evidence."
+    },
+    "cnn_aux_0.1_seed43": {
+      "difference_new_minus_old": -0.00042582962648951946,
+      "low95": -0.0010224917993797505,
+      "high95": 0.00016255395890529286,
+      "resamples": 1000,
+      "unit": "whole validation game",
+      "scope": "Exploratory development-set interval, conditional on fitted models; not final test evidence."
+    },
+    "cnn_aux_0.1_seed44": {
+      "difference_new_minus_old": -8.05546880352757e-05,
+      "low95": -0.0037362675219219845,
+      "high95": 0.003339487939391277,
+      "resamples": 1000,
+      "unit": "whole validation game",
+      "scope": "Exploratory development-set interval, conditional on fitted models; not final test evidence."
+    },
+    "cnn_aux_0.1_mean_across_seed_pairs": {
+      "difference_new_minus_old": -8.095483225874509e-05,
+      "low95": -0.0012527475254483617,
+      "high95": 0.0010922349929939307,
+      "resamples": 1000,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "scope": "Exploratory validation interval, conditional on trained models."
+    },
+    "cnn_aux_0.3_seed42": {
+      "difference_new_minus_old": 0.00015975697114101428,
+      "low95": -0.00038035935124569364,
+      "high95": 0.0006736352536209467,
+      "resamples": 1000,
+      "unit": "whole validation game",
+      "scope": "Exploratory development-set interval, conditional on fitted models; not final test evidence."
+    },
+    "cnn_aux_0.3_seed43": {
+      "difference_new_minus_old": -0.0014746166004343296,
+      "low95": -0.002618615819590294,
+      "high95": -0.00038368052974446,
+      "resamples": 1000,
+      "unit": "whole validation game",
+      "scope": "Exploratory development-set interval, conditional on fitted models; not final test evidence."
+    },
+    "cnn_aux_0.3_seed44": {
+      "difference_new_minus_old": -0.00021892858920509562,
+      "low95": -0.003965054819000519,
+      "high95": 0.003121517139318802,
+      "resamples": 1000,
+      "unit": "whole validation game",
+      "scope": "Exploratory development-set interval, conditional on fitted models; not final test evidence."
+    },
+    "cnn_aux_0.3_mean_across_seed_pairs": {
+      "difference_new_minus_old": -0.0005112627394994704,
+      "low95": -0.001577768912224458,
+      "high95": 0.0005813952590673348,
+      "resamples": 1000,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "scope": "Exploratory validation interval, conditional on trained models."
+    },
+    "cnn_aux_1_seed42": {
+      "difference_new_minus_old": -0.00028468470223655,
+      "low95": -0.0019480746703540708,
+      "high95": 0.0012917235566452317,
+      "resamples": 1000,
+      "unit": "whole validation game",
+      "scope": "Exploratory development-set interval, conditional on fitted models; not final test evidence."
+    },
+    "cnn_aux_1_seed43": {
+      "difference_new_minus_old": -0.003394912205440391,
+      "low95": -0.0066729326976768906,
+      "high95": 2.302293305835756e-05,
+      "resamples": 1000,
+      "unit": "whole validation game",
+      "scope": "Exploratory development-set interval, conditional on fitted models; not final test evidence."
+    },
+    "cnn_aux_1_seed44": {
+      "difference_new_minus_old": -0.002753244455226273,
+      "low95": -0.005467433772735477,
+      "high95": -4.4594349929675074e-05,
+      "resamples": 1000,
+      "unit": "whole validation game",
+      "scope": "Exploratory development-set interval, conditional on fitted models; not final test evidence."
+    },
+    "cnn_aux_1_mean_across_seed_pairs": {
+      "difference_new_minus_old": -0.0021442804543010713,
+      "low95": -0.0038270635828581002,
+      "high95": -0.000413552237939013,
+      "resamples": 1000,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "scope": "Exploratory validation interval, conditional on trained models."
+    }
+  },
+  "z_normalization": {
+    "mean": 0.058089450001716614,
+    "std": 3.465951919555664
+  },
+  "training": {
+    "epochs_max": 12,
+    "patience": 3,
+    "batch_size": 256,
+    "lr": 0.001,
+    "optimizer": "Adam",
+    "lambdas": [
+      0.1,
+      0.3,
+      1.0
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "checkpoint_metric": "validation first-half Brier"
+  }
+}

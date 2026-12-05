@@ -1,0 +1,35 @@
+{
+  "data_kind": "real_wnba",
+  "test_accessed": false,
+  "split": "2024 chronological development set; no 2025 test evaluation",
+  "records": [
+    {
+      "model": "constant",
+      "first_half_brier": 0.24947512988753467,
+      "regulation_brier": 0.24947512988753467,
+      "regulation_log_loss": 0.6920971257049955,
+      "snapshot_accuracy": 0.5232067510548524,
+      "games": 237
+    },
+    {
+      "model": "logistic",
+      "first_half_brier": 0.18579175934033054,
+      "regulation_brier": 0.15117221262800284,
+      "regulation_log_loss": 0.4574563445592356,
+      "snapshot_accuracy": 0.7749826416706723,
+      "games": 237,
+      "fit_seconds": 0.03201179500001672
+    },
+    {
+      "model": "boosted_tree",
+      "first_half_brier": 0.23460126301890616,
+      "regulation_brier": 0.1969032655436002,
+      "regulation_log_loss": 0.6237721721609482,
+      "snapshot_accuracy": 0.7187950648934465,
+      "games": 237,
+      "fit_seconds": 0.14738477200000943
+    }
+  ],
+  "seed_count": 0,
+  "neural_completed": false
+}

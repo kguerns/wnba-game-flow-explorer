@@ -1,0 +1,173 @@
+\documentclass{article}
+\PassOptionsToPackage{numbers,compress}{natbib}
+\usepackage[final]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\title{WNBA Game-Flow Explorer:\\ Does Learning Short-Term Scoring Improve Win Predictions?}
+\author{Kristen Guernsey \\ \texttt{kguerns}}
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This project tests whether an auxiliary short-term scoring task improves in-game WNBA win
+probability estimation. The input is the current score margin, remaining regulation time,
+pregame team-strength summaries, and the most recent 30 recorded events. A small neural
+network produces a home-win probability and, during joint training, a prediction of the
+change in home-minus-away score margin over the next two game-clock minutes.
+The intended application is a game-flow explorer displaying probabilities alongside scores
+and recent plays, enabling inspection of changing game situations and model failures.
+
+The proposal's central question is unchanged. Basketball win prediction and shared
+multi-task representations are established directions \cite{cicek2026,ruder2017}; the intended
+contribution is a controlled comparison of a win-only network with the same shared network
+trained using an additional scoring objective. An improvement is a hypothesis, not an
+assumed outcome. The milestone prioritizes data validity and a chronological development
+evaluation; the 2025 final test season remains reserved.
+
+\section{Dataset}
+The data source is SportsDataverse's public WNBA Stats archive, derived from
+\texttt{stats.wnba.com}, with companion game logs/schedules \cite{sdvpbp,sdvschedule}.
+Team-game logs can include player rows; the adapter removes player records, identifies home
+and away teams using matchup metadata, and checks final scores and winner consistency.
+Regular-season status must be confirmed from the source metadata. Public availability is
+documented; no separate dataset license has been verified, and source attribution is retained.
+
+For the first experiment, downloaded training seasons 2022, 2023 contain 446 accepted
+games (35,234 snapshots); development season 2024 contains 237 accepted games
+(18,723 snapshots). This pilot uses fewer training seasons than the proposal; expansion
+to the earlier seasons remains planned. 13 games were excluded across schedule and
+timeline checks. The accompanying audit identifies exclusions and per-season counts.
+Files are cached with source URLs and SHA-256 hashes; no video labeling was performed.
+
+\paragraph{Preprocessing and targets.}
+Events are ordered within each game by source action number. Missing score fields are
+forward-filled within a game; no backward filling is used. Games with conflicting actions,
+clock reversals, missing regulation periods, decreasing score corrections, or a final-score
+mismatch are excluded for review. Predictions are sampled at elapsed times
+$t\in\{30,60,\ldots,2370\}$ seconds, yielding 79 snapshots per accepted game.
+Each snapshot contains only events recorded at or before its cutoff; all events sharing
+that clock value are included before prediction. Continuous inputs use fixed unit scaling,
+and categorical event types and home/away attribution use one-hot vectors.
+
+The winner target $y_g$ is the official eventual home-win indicator, including overtime.
+The scoring target is $z_{g,t}=m_g(t+120)-m_g(t)$, where $m_g(t)$ is home minus away score.
+Scoring targets are masked when $t+120>2400$; overtime events are excluded from inputs.
+Team-strength features use each team's last ten completed regular-season score margins
+in the same season, with same-day outcomes excluded. Later development games may use
+earlier completed development results for these rolling features, while network weights
+remain fixed. Final scores and future targets never enter the input vectors.
+
+\clearpage
+\section{Approach}
+\paragraph{Implemented models.}
+The baseline implementations are a constant training home-win rate, logistic regression,
+and histogram gradient-boosted trees using current-state features, implemented with
+scikit-learn \cite{sklearn}. The neural implementation uses PyTorch \cite{pytorch}.
+A state-only MLP provides a neural baseline. The sequence model applies two temporal
+convolutions (kernel size 3; 32 and 64 channels, with ReLU) to the event window, followed
+by pooling over valid positions. Padded positions are explicitly marked and excluded from
+pooling. A 32-unit state representation is concatenated with the event representation,
+then processed by a shared 64-unit ReLU layer with dropout 0.1. Separate linear heads
+produce a win logit and a standardized scoring prediction.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{architecture.pdf}
+\caption{Implemented shared architecture. The comparison changes the scoring loss weight,
+not the input information or shared layer sizes. Future labels supervise the outputs
+during training; they are not fed into the network.}
+\end{figure}
+
+\paragraph{Training objective and controls.}
+The training objective is
+\[
+\mathcal L = \operatorname{BCEWithLogits}(a_{g,t},y_g)
++\lambda\,\mathbf{1}_{t+120\leq2400}
+  \left(\widehat z_{g,t}-\frac{z_{g,t}-\mu_{\rm train}}{\sigma_{\rm train}}\right)^2.
+\]
+The winner and valid auxiliary terms are averaged separately before combining them;
+the displayed mask indicates target availability. Each complete game has the same number
+of winner and valid scoring examples. Scoring normalization uses training targets only.
+Win-only and auxiliary CNNs start from identical shared weights for a given seed and use
+matching shuffled batches, optimization settings, and stopping rules. The win-only
+implementation retains an unused scoring head but sets $\lambda=0$; that head contributes
+no training gradient.
+
+Adam \cite{adam} uses learning rate $10^{-3}$ and batches of 256 snapshots. Initial runs
+allow 12 epochs with early stopping after three epochs without improvement in development
+first-half Brier score. These settings are a pilot budget, not a completed search.
+The initial planned auxiliary weight is $\lambda=0.3$ and seed is 42; the scripts support
+additional weights and seeds. Actual completed settings are recorded with the results.
+
+\paragraph{Evaluation protocol.}
+The primary metric is first-half Brier score, averaged within games and then across games.
+Secondary metrics are regulation Brier score and log loss; scoring MAE is reported in
+points against a zero-change baseline. Calibration diagrams include bin counts in a
+companion file. A paired bootstrap resamples whole development games. Such intervals are
+exploratory, conditional on the fitted models, and do not replace the reserved final test.
+
+\paragraph{Remaining work.}
+Inspect representative score reconstructions and exclusions, then complete or extend the controlled neural comparison. Expand training
+coverage toward 2014--2023 where schemas permit. Compare auxiliary weights
+$\{0.1,0.3,1.0\}$ on development games, repeat the selected comparison with three paired seeds,
+and freeze decisions before one final 2025 evaluation. Complete game-level uncertainty,
+error analysis, and a small explorer or equivalent game plots. The scripts and report
+must be reviewed against the measured outputs before submission.
+\clearpage\section{Partial Results}
+
+Table~\ref{tab:results} reports measured performance on chronological development games,
+not training performance. All models are evaluated on the same accepted games and
+prediction grid; smaller probability scores are better. When multiple seeds have
+completed, values average the per-seed metrics rather than ensembling predictions.
+\begin{table}[h]\centering
+\begin{tabular}{lrrr}\toprule
+Model & First-half Brier & Regulation Brier & Log loss\\\midrule
+Training home-win rate & 0.2495 & 0.2495 & 0.6921 \\
+Logistic regression & 0.1858 & 0.1512 & 0.4575 \\
+Boosted trees & 0.2346 & 0.1969 & 0.6238 \\
+State-only MLP & 0.1908 & 0.1553 & 0.4714 \\
+Win-only CNN & 0.1917 & 0.1570 & 0.4745 \\
+cnn\_aux\_0.1 & 0.1916 & 0.1574 & 0.4756 \\
+cnn\_aux\_0.3 & 0.1912 & 0.1572 & 0.4753 \\
+cnn\_aux\_1 & 0.1895 & 0.1577 & 0.4780 \\
+\bottomrule\end{tabular}
+\caption{Preliminary development results; 2025 is not evaluated.}\label{tab:results}
+\end{table}
+For cnn\_aux\_0.1, the first-half Brier difference (auxiliary minus win-only) is -0.0001, with a paired whole-game bootstrap interval [-0.0013, 0.0011]. The interval includes zero, so this development comparison is inconclusive.
+
+For cnn\_aux\_0.3, the first-half Brier difference (auxiliary minus win-only) is -0.0005, with a paired whole-game bootstrap interval [-0.0016, 0.0006]. The interval includes zero, so this development comparison is inconclusive.
+
+For cnn\_aux\_1, the first-half Brier difference (auxiliary minus win-only) is -0.0021, with a paired whole-game bootstrap interval [-0.0038, -0.0004]. The interval favors the auxiliary model on development games.
+
+The completed neural stage used device cuda, seeds [42, 43, 44], and auxiliary weights [0.1, 0.3, 1.0]. These preliminary development measurements are not final test results.
+
+
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{calibration_and_quarters.pdf}
+\caption{Development probability reliability and Brier score by quarter. Correlated snapshots
+do not constitute independent games; these plots are descriptive.}\end{figure}
+
+\paragraph{Limitations and next check.}
+The pilot has fewer training seasons than planned, and development data are reused for
+checkpoint selection. Preliminary differences may reflect seed variation or season shift.
+Before interpreting them as basketball findings, manually inspect several reconstructed
+games and exclusion reasons, and compare scoring MAE with a zero-change prediction. Further
+loss-weight selection and repeat-seed experiments must remain separate from final testing.
+
+\paragraph{AI assistance.}
+ChatGPT assisted with planning, code generation, software checks, and drafting. Numerical
+performance claims must correspond to saved experiment outputs; synthetic software checks
+are reported separately.
+\clearpage
+\section*{References}
+\renewcommand{\bibsection}{}
+{\small\bibliographystyle{plainnat}\bibliography{references}}
+\end{document}

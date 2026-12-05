@@ -1,0 +1,22 @@
+{
+  "status": "failed",
+  "error": "Unsupported schedule schema: ['game_id', 'season', 'season_type', 'game_date', 'matchup', 'home_team_id', 'home_team_abbreviation', 'home_team_name', 'home_pts', 'home_wl', 'away_team_id', 'away_team_abbreviation', 'away_team_name', 'away_pts', 'away_wl']. Need team-game logs with matchup/pts, or wide home/away IDs and final scores.",
+  "arguments": {
+    "train_years": [
+      2022,
+      2023
+    ],
+    "validation_year": 2024,
+    "epochs": 12,
+    "seeds": [
+      42
+    ],
+    "lambdas": [
+      0.3
+    ],
+    "device": "auto",
+    "baseline_only": true,
+    "reuse_processed": false,
+    "self_check": false
+  }
+}

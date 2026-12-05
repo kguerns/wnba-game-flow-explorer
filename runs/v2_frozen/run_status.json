@@ -1,0 +1,12 @@
+{
+  "status": "completed",
+  "arguments": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "epochs": 12,
+    "device": "cuda"
+  }
+}
